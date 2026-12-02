@@ -1,48 +1,55 @@
 "use client";
 
+import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { addItemToCartAction } from "@/actions/cartActions";
-
+import type { Product } from "@/types/ProductType";
+import { getProductSizes } from "@/utils/product-helpers";
 import styles from "./button-add-to-cart.module.css";
 
-import {getProductSizes} from "@/utils/product-helpers";
-import { Product } from "@/types/ProductType";
+function SubmitButton({ available }: { available: boolean }) {
+  const { pending } = useFormStatus();
 
-import { useState } from "react";
+  return (
+    <button type="submit" className={styles.addToCartButton} disabled={pending || !available}>
+      {pending ? "Añadiendo…" : "Añadir al carrito"}
+    </button>
+  );
+}
 
 export default function ButtonAddToCart({ initialProduct }: { initialProduct: Product }) {
+  const { sizes } = getProductSizes(initialProduct);
+  const available = sizes.some((size) => size.hasStock);
+  const [message, setMessage] = useState("");
 
-    const {sizes} = getProductSizes(initialProduct);
-    const [message, setMessage] = useState("");
+  async function handleAddToCart(formData: FormData) {
+    const size = formData.get("size");
+    setMessage("");
 
-    async function handleAddToCart(formData: FormData) {
-
-        const selectedSize = formData.get("size");
-
-        if (typeof selectedSize !== "string" || !selectedSize) {
-            throw new Error("Selecciona una talla");
-        }
-
-        try {
-            await addItemToCartAction(initialProduct.id, Number(selectedSize), 1);
-            setMessage("Producto añadido al carrito");
-        } catch (error) {
-            console.error("Error adding product to cart:", error);
-        }
+    if (typeof size !== "string" || !size) {
+      setMessage("Selecciona una talla.");
+      return;
     }
 
-    return (
-        <form action={handleAddToCart} className={styles.addToCartForm}>
-        {sizes.map((item, index) => (
-            <label key={item.size}>
-                {item.size}
-                <input type="radio" key={index} name="size" value={item.sizeId} disabled={!item.hasStock} required />
-            </label>
-        ))}
+    try {
+      await addItemToCartAction(initialProduct.id, Number(size), 1);
+      setMessage("Producto añadido al carrito.");
+    } catch {
+      setMessage("No se pudo añadir el producto. Comprueba que has iniciado sesión y que queda stock.");
+    }
+  }
 
-        <button type="submit" className={styles.addToCartButton}>
-            ADD TO CART
-        </button>
-        {message && <p className={styles.message}>{message}</p>}
-        </form>
-    );
+  return (
+    <form action={handleAddToCart} className={styles.addToCartForm}>
+      {sizes.map((item) => (
+        <label key={item.sizeId}>
+          {item.size}
+          <input type="radio" name="size" value={item.sizeId} disabled={!item.hasStock} required />
+        </label>
+      ))}
+      <SubmitButton available={available} />
+      {!available && <p>Sin stock.</p>}
+      <p className={styles.message} role="status">{message}</p>
+    </form>
+  );
 }

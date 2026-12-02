@@ -4,6 +4,13 @@ import { StaticImageData } from "next/image";
 // 1. ENTIDADES BASE (Tablas maestras)
 // ==========================================
 
+export interface LookModule {
+  id: number;
+  name: string;
+  imageLook: StaticImageData;
+  products: { slug: string; name: string; image: string | StaticImageData }[];
+}
+
 export interface Category {
   id: number;
   name: string;

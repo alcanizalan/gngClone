@@ -9,11 +9,11 @@ export default async function Wishlist(){
     return(
         <div className={styles.wishlist}>
             <h1>Wishlist</h1>
-            {error && <p>Error loading wishlist: {error.message}</p>}
+            {error && <p role="alert">No se pudo cargar la lista de favoritos.</p>}
             {wishlist && wishlist.length === 0 && <p>Your wishlist is empty.</p>}
             {wishlist && wishlist.length > 0 && (
                 <ul>
-                    {wishlist.map(item => (
+                    {wishlist.filter(item => item.product).map(item => (
                         <li key={item.id}>
                             <ProductCard product={item.product} />
                         </li>

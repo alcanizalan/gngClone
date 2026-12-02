@@ -9,13 +9,12 @@ import ColorSelector from "@/components/shared/product/product-color-selector/pr
 import ButtonFav from "@/components/ui/button-fav/button-fav";
 
 import { isProductInWishlist } from "@/services/wishlistService";
-import { addItemToCart } from "@/services/cartService";
 import ButtonAddToCart from "@/components/ui/button-add-to-cart/button-add-to-cart";
 
 
 
 export default async function ProductDetails({ product}: { product: Product }) {
-    const {colors, sizes: initialSizes} = getProductOptions(product);
+    const { colors } = getProductOptions(product);
 
     const imageProduct: Array<string | StaticImageData> = product?.image_product?.map(img => img.image_url) || [];
 
@@ -40,10 +39,10 @@ export default async function ProductDetails({ product}: { product: Product }) {
                 )}
             </div>
             <div className={styles.productOptionsAndInfo}>
-                <ButtonFav productId={product.id} initialIsInWishlist={isInWishlist} />
+                <ButtonFav key={product.id} productId={product.id} initialIsInWishlist={isInWishlist} />
                 <span>{price}€</span>
                 <div className={styles.contenedorColores}>
-                    <ColorSelector product={product} colors={colors} selectedColor={product.color?.id ?? colors[0]?.id} />
+                    <ColorSelector product={product} colors={colors} selectedColor={product.color_id} />
                 </div>
                 <p>
                     Orders shipped within 1-2 days. FREE delivery for orders over € 200.{" "}

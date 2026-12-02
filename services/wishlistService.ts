@@ -23,9 +23,6 @@ export async function getWishlist(){
       *,
       color (*),
       image_product (*)
-    ),
-    user (
-      *
     )
   `).eq("user_id", user.id);
 
@@ -105,24 +102,20 @@ export async function alternateItemInWishlist(productId: string){
 
   if (error) {
       console.error("Error checking if product is in wishlist:", error);
-      return { data: null, error };
+      return { isInWishlist: null };
   }
 
-  if (data && data.length > 0) {
-      const { data: deleteData, error: deleteError } = await supabase
-      .from("wishlist")
-      .delete()
-      .eq("product_id", productId)
-      .eq("user_id", user.id);
-  } else {
-      const { data: insertData, error: insertError } = await supabase
-      .from("wishlist")
-      .insert([
-          { product_id: productId, user_id: user.id }
-      ]);
+  const wasInWishlist = data.length > 0;
+  const { error: mutationError } = wasInWishlist
+    ? await supabase.from("wishlist").delete().eq("product_id", productId).eq("user_id", user.id)
+    : await supabase.from("wishlist").insert({ product_id: productId, user_id: user.id });
+
+  if (mutationError) {
+    console.error("Error updating wishlist:", mutationError);
+    return { isInWishlist: null };
   }
 
-  return { data, error };
+  return { isInWishlist: !wasInWishlist };
 }
 
 

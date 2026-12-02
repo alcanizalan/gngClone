@@ -6,22 +6,15 @@ import { Product } from "@/types/ProductType"
 import Link from "next/link"
 import {getProductOptions, getProductSizes}  from "@/utils/product-helpers"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import ProductColorSelector from "../product-color-selector/product-color-selector"
 
 
 export default function ProductCard({ product } : { product: Product }) {
-    const {colors, sizes: initialSizes} = getProductOptions(product);
-    const [sizes, setSizes] = useState(initialSizes);
-
-    const [selectedColor, setSelectedColor] = useState(colors[0]?.id);
-
-    useEffect(() => {
-        const {sizes: newSizes} = getProductSizes(activeProduct);
-        setSizes(newSizes);
-    }, [selectedColor])
-
-    const activeProduct = product.group_product?.product?.find((p) => p.color?.id === selectedColor) || product;
+    const { colors } = getProductOptions(product);
+    const [selectedColor, setSelectedColor] = useState(product.color_id);
+    const activeProduct = product.group_product?.product?.find((item) => item.color_id === selectedColor) ?? product;
+    const { sizes } = getProductSizes(activeProduct);
 
     const imageProduct: Array<string | StaticImageData> = activeProduct?.image_product?.map(img => img.image_url) || [];
 
@@ -56,7 +49,7 @@ export default function ProductCard({ product } : { product: Product }) {
                     <p>{price}€</p>
                 </div>
                 <div className={styles.contenedorColores}>
-                    <ProductColorSelector colors={colors} selectedColor={selectedColor} setSelectedColor={setSelectedColor} />
+                    <ProductColorSelector product={product} colors={colors} selectedColor={activeProduct.color_id} onColorChange={setSelectedColor} />
                 </div>
             </div>
         </article>

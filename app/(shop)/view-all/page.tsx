@@ -1,10 +1,5 @@
 import { Suspense } from "react"
 
-import ProductCard from "@/components/shared/product/product-card/product-card"
-
-//import products from "@/db/sample-data"
-//import looks from "@/db/looks"
-
 import Header from "@/components/shared/header/header"
 import ProductList from "@/components/shared/product/product-list/product-list"
 

@@ -1,63 +1,68 @@
-'use server'
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 
 export async function login(formData: FormData) {
-  const supabase = await createClient()
+  const email = formData.get("email");
+  const password = formData.get("password");
 
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
-
-  console.log('LOGIN DATA:', data)
-  console.log('LOGIN ERROR:', error)
-
-  if (error) {
-    return redirect(`/login?error=${encodeURIComponent(error.message)}`)
+  if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+    redirect("/login?error=credentials");
   }
 
-  revalidatePath('/', 'layout')
-  redirect('/')
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+
+  if (error) redirect("/login?error=credentials");
+
+  revalidatePath("/", "layout");
+  redirect("/");
 }
 
 export async function register(formData: FormData) {
-  const supabase = await createClient()
+  const email = formData.get("email");
+  const password = formData.get("password");
+  const name = formData.get("name");
 
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
-  const repeatPassword = formData.get('repeat-password') as string
-  const name = formData.get('name') as string
-
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        name, // Guarda el nombre en raw_user_meta_data para el Trigger
-      },
-    },
-  })
-
-  if (password !== repeatPassword) {
-    return redirect('/register?error=Las contraseñas no coinciden')
+  if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password || typeof name !== "string" || !name.trim()) {
+    redirect("/register?error=fields");
   }
+
+  if (password !== formData.get("repeat-password")) redirect("/register?error=password");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { data: { name: name.trim() } },
+  });
 
   if (error) {
-    return redirect('/register?error=No se pudo crear la cuenta')
-  }
+    console.error("Supabase rechazó el registro", { code: error.code, status: error.status });
 
-  revalidatePath('/', 'layout')
-  redirect('/')
+    switch (error.code) {
+      case "weak_password":
+        redirect("/register?error=weak-password");
+      case "email_address_invalid":
+        redirect("/register?error=invalid-email");
+      case "over_email_send_rate_limit":
+      case "over_request_rate_limit":
+        redirect("/register?error=rate-limit");
+      default:
+        redirect("/register?error=signup");
+    }
+  }
+  if (!data.session) redirect("/login?notice=confirm");
+
+  revalidatePath("/", "layout");
+  redirect("/");
 }
 
 export async function logout() {
-  const supabase = await createClient()
-  await supabase.auth.signOut()
-  revalidatePath('/', 'layout')
-  redirect('/login')
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/login");
 }

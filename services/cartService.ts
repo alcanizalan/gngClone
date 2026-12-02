@@ -97,3 +97,40 @@ export async function addItemToCart(
 
     return { data: cartData, error: null };
 }
+
+type CartItem = {
+    id: string;
+    quantity: number;
+    product_variant: {
+        price: number;
+        offer_price: number | null;
+        product: { name: string } | null;
+        size: { name: string } | null;
+    } | null;
+};
+
+export async function getActiveCart() {
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+    if (authError && authError.name !== "AuthSessionMissingError") {
+        console.error("Error verifying cart session:", authError);
+        return { status: "error", items: [] } as const;
+    }
+    if (!user) return { status: "signed-out", items: [] } as const;
+
+    const { data, error } = await supabase
+        .from("cart")
+        .select("cart_product(id, quantity, product_variant(price, offer_price, product(name), size(name)))")
+        .eq("user_id", user.id)
+        .eq("state", "active")
+        .maybeSingle()
+        .overrideTypes<{ cart_product: CartItem[] }, { merge: false }>();
+
+    if (error) {
+        console.error("Error loading cart:", error);
+        return { status: "error", items: [] } as const;
+    }
+
+    return { status: "success", items: data?.cart_product ?? [] } as const;
+}

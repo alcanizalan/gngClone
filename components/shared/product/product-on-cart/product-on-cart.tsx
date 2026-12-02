@@ -4,24 +4,12 @@ import Image, { StaticImageData } from "next/image"
 import styles from "./product-card.module.css"
 import { Product } from "@/types/ProductType"
 import Link from "next/link"
-import {getProductOptions, getProductSizes}  from "@/utils/product-helpers"
-
-import { useState, useEffect } from "react"
-import ProductColorSelector from "../product-color-selector/product-color-selector"
+import { getProductSizes } from "@/utils/product-helpers"
 
 
 export default function ProductCard({ product } : { product: Product }) {
-    const {colors, sizes: initialSizes} = getProductOptions(product);
-    const [sizes, setSizes] = useState(initialSizes);
-
-    const [selectedColor, setSelectedColor] = useState(colors[0]?.id);
-
-    useEffect(() => {
-        const {sizes: newSizes} = getProductSizes(activeProduct);
-        setSizes(newSizes);
-    }, [selectedColor])
-
-    const activeProduct = product.group_product?.product?.find((p) => p.color?.id === selectedColor) || product;
+    const activeProduct = product;
+    const { sizes } = getProductSizes(activeProduct);
 
     const imageProduct: Array<string | StaticImageData> = activeProduct?.image_product?.map(img => img.image_url) || [];
 

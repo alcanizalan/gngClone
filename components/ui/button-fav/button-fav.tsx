@@ -2,8 +2,7 @@
 
 import styles from './button-fav.module.css';
 import Image from 'next/image';
-import { addItemToWishlist, alternateItemInWishlist, removeItemFromWishlist } from '@/services/wishlistService';
-import { isProductInWishlist } from '@/services/wishlistService';
+import { alternateItemInWishlist } from '@/services/wishlistService';
 import { useState } from 'react';
 
 export default function ButtonFav({ productId, initialIsInWishlist }: { productId: string; initialIsInWishlist: boolean }) {
@@ -14,22 +13,23 @@ export default function ButtonFav({ productId, initialIsInWishlist }: { productI
 
     const [pending, setPending] = useState(false);
 
-    console.log({
-        productId,
-        initialIsInWishlist,
-    });
+    const [errorMessage, setErrorMessage] = useState("");
 
     async function handleClick() {
         if (pending) return;
 
         setPending(true);
+        setErrorMessage("");
 
         try {
-            await alternateItemInWishlist(productId);
-
-            setIsInWishlist((previous) => !previous);
-        } catch (error) {
-            console.error("Error actualizando favoritos:", error);
+            const { isInWishlist } = await alternateItemInWishlist(productId);
+            if (isInWishlist === null) {
+                setErrorMessage("No se pudieron actualizar los favoritos.");
+            } else {
+                setIsInWishlist(isInWishlist);
+            }
+        } catch {
+            setErrorMessage("No se pudieron actualizar los favoritos.");
         } finally {
             setPending(false);
         }
@@ -37,7 +37,9 @@ export default function ButtonFav({ productId, initialIsInWishlist }: { productI
 
 
     return(
+        <>
         <button
+            type="button"
             className={styles.button}
             onClick={handleClick}
             disabled={pending}
@@ -58,6 +60,8 @@ export default function ButtonFav({ productId, initialIsInWishlist }: { productI
                 height={24}
             />
         </button>
+        {errorMessage && <p role="alert">{errorMessage}</p>}
+        </>
     )
         
 }   

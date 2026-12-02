@@ -1,6 +1,7 @@
 
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { addItemToCart } from "@/services/cartService";
 
 export async function addItemToCartAction(
@@ -8,5 +9,6 @@ export async function addItemToCartAction(
     sizeId: number,
     quantity: number
 ) {
-    return await addItemToCart(productId, sizeId, quantity);
+    await addItemToCart(productId, sizeId, quantity);
+    revalidatePath("/cart");
 }

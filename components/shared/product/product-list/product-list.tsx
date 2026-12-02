@@ -1,21 +1,20 @@
-import { createClient } from "@/lib/supabase/server";
 import ProductCard from "@/components/shared/product/product-card/product-card";
-import { GroupProduct } from '@/types/ProductType';
 import styles from "./product-list.module.css";
 import { getAllProducts } from "@/services/productService";
 
 
 export default async function ProductList(){
     
-    const { product } = await getAllProducts();
+    const { product, error } = await getAllProducts();
 
-    console.log("Fetched products:", product);
+    if (error) return <p role="alert">No se pudo cargar el catálogo.</p>;
+    if (!product?.length) return <p>No hay productos disponibles.</p>;
 
     return(
-        <main className={styles.shopContainer}>
+        <div className={styles.shopContainer}>
             {
-                product?.map((product, index) => (
-                    <ProductCard key={index} product={product} />
+                product.map((product) => (
+                    <ProductCard key={product.id} product={product} />
                 ))}
             {
                 /*<div className={styles.looksContainer}>
@@ -28,6 +27,6 @@ export default async function ProductList(){
                 }
                 </div>*/
             } 
-        </main>
+        </div>
     )
 }

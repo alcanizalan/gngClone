@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState } from "react";
@@ -19,9 +18,12 @@ export default function UserToggleLogin() {
             setUser(session?.user ?? null);
         });
 
+        
+
         return () => subscription.unsubscribe();
     }, []);
 
+    
     return(
         <div>
         {

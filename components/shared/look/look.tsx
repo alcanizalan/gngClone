@@ -7,7 +7,7 @@ import { LookModule } from "@/types/ProductType";
 import Link from "next/link";
 
 
-export default function Look({ id, name, imageLook, products }: LookModule) {
+export default function Look({ name, imageLook, products }: LookModule) {
     return(
         <div className={styles.lookContainer}>
             <div className={styles.completeLook}>

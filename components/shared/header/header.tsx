@@ -1,6 +1,8 @@
 "use client"
+
 import styles from "./header.module.css"
 import UserToggleLogin from "@/components/shared/user/user-toggle-login/user-toggle-login"
+import ButtonAdmin from "@/components/ui/button-admin/button-admin"
 import Link from "next/link"
 
 import Image from "next/image"
@@ -20,6 +22,7 @@ export default function Header() {
                 <div className={styles.containerHeaderTools}>
                     <button className={styles.headerButtons}>SEARCH</button>
                     <UserToggleLogin />
+                    <ButtonAdmin />
                     <Link href="/wishlist" className={styles.headerButtons}>WISHLIST</Link>
                     <Link href="/cart" className={styles.headerButtons}>CART</Link>
                 </div>
@@ -31,20 +34,20 @@ export default function Header() {
                             <li className={styles.containerLi}>BEST SELLERS</li>
                             <li className={styles.containerLi}>NEW IN</li>
                             <li className={styles.containerLi}>VIEW COLLECTIONS</li>
-                            <li className={styles.containerLi}>VIEW ALL</li>
+                            <li className={styles.containerLi}><Link href="/view-all">VIEW ALL</Link></li>
                             <li className={styles.containerLi}>LAST UNITS</li>
                             <li className={styles.containerLi}>CONSTELLATION VIEW</li>
                             <li className={styles.containerLi}>GIFT CARD</li>
-                            <Link href="/shop/view-all"><li className={styles.containerLi}>LOOKS</li></Link>
+                            <li className={styles.containerLi}>LOOKS</li>
                             <li className={styles.containerLi}>OUT & ABOUT</li>
                         </ul>
                     </nav>
                     <div onClick={() => setIsOpen(false)} className={styles.blackBackground}>
                     </div>
                 </div>
-                )}   
-                
+                )}
+
         </div>
-        
+
     )
 }
